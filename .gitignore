@@ -1,0 +1,17 @@
+# Shaxsiy ma'lumotlar — HECH QACHON GitHub'ga yuklanmaydi
+/.env
+/data/*
+!/data/prompts/
+!/data/knowledge/
+/data/knowledge_index.db
+/workspace/
+/youtube/
+/tools/
+/.venv*/
+__pycache__/
+*.pyc
+*.log
+*.db
+*.session
+*.bak
+jarvis-restart.log

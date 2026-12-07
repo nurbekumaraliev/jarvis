@@ -1,0 +1,421 @@
+# Get Unpaid Product Rows of CRM Object crm.item.productrow.getAvailableForPayment
+
+{% note tip "" %}
+
+Choose a tool for developing with an AI agent:
+
+- use [Alaio Vibecode](../../../../ai-tools/vibecode.md) to build an app for Bitrix24 from a task description without knowing any programming language. The agent writes the code and deploys the app to a server, with no manual hosting setup
+- use the [MCP server](../../../../ai-tools/mcp.md) to develop a REST API integration in your own project. The agent refers to the official REST documentation
+
+{% endnote %}
+
+> Scope: [`crm`](../../../scopes/permissions.md)
+>
+> Who can execute the method: requires read access permission for the CRM object whose product rows are being selected.
+
+{% note warning "DEPRECATED" %}
+
+The development of this method has been halted. Please use the REST 3.0 method [crm.&lt;type&gt;.productrow.getavailableforpayment](../../rest-v3/product-rows/crm-entity-product-row-get-available-for-payment-rest-v3.md).
+
+{% endnote %}
+
+Retrieves product rows of a CRM object for which the customer has not been billed yet.
+
+The method compares the quantity of a product in a row with the quantity that has already been included in the payments of the CRM object and returns the remainder. Rows that have been fully included in payments are not returned. To get all product rows of the CRM object regardless of payments, call [crm.item.productrow.list](./crm-item-productrow-list.md).
+
+The method returns all matching rows at once, with no pagination, in ascending order of the `sort` value. If all product rows of the CRM object have already been included in payments, the method returns an empty `"productRows":[]` array.
+
+Call the method when you are assembling a new payment: it shows which rows can still be billed to the customer. The payment itself is created by the methods of the [Payments and Deliveries](../payment/index.md) section, and rows are added to it by the methods of the [Product Items in Payment](../payment/products-in-payment/index.md) section.
+
+## Method Parameters
+
+{% include [Note on required parameters](../../../../_includes/required.md) %}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **ownerId***
+[`integer`](../../../data-types.md) | Identifier of the CRM object.
+It can be retrieved with the [crm.item.list](../crm-item-list.md) method or from the response of the [crm.item.add](../crm-item-add.md) method ||
+|| **ownerType***
+[`string`](../../../data-types.md) | Short symbolic code of the [CRM object type](../../data-types.md#object_type): `L` — lead, `D` — deal, `Q` — estimate, `SI` — invoice (new), `T` followed by the hexadecimal type identifier — SPA. For example, for a type with `entityTypeId: 128` the code is `T80` ||
+|#
+
+## Code Examples
+
+{% include [Note on examples](../../../../_includes/examples.md) %}
+
+{% list tabs %}
+
+- cURL (Webhook)
+
+    ```http
+    curl -X POST \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -d '{"ownerType":"D","ownerId":13144}' \
+    https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.item.productrow.getAvailableForPayment
+    ```
+
+- cURL (OAuth)
+
+    ```http
+    curl -X POST \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -d '{"ownerType":"D","ownerId":13144,"auth":"**put_access_token_here**"}' \
+    https://**put_your_bitrix24_address**/rest/crm.item.productrow.getAvailableForPayment
+    ```
+
+- JS (TS)
+
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
+
+    declare const $b24: B24Frame
+
+    // Shape of the payload returned in result (match the "response handling" section of the page)
+    type GetAvailableForPaymentResult = {
+      productRows: {
+        id: number
+        ownerId: number
+        ownerType: string
+        productId: number
+        productName: string
+        price: number
+        priceAccount: number
+        priceExclusive: number
+        priceNetto: number
+        priceBrutto: number
+        quantity: number
+        discountTypeId: number
+        discountRate: number
+        discountSum: number
+        taxRate: number | null
+        taxIncluded: string
+        taxName: string
+        customized: string
+        measureCode: number
+        measureName: string
+        sort: number
+        xmlId: string
+        type: number
+      }[]
+    }
+
+    try {
+      const response = await $b24.actions.v2.call.make<GetAvailableForPaymentResult>({
+        method: 'crm.item.productrow.getAvailableForPayment',
+        params: {
+          ownerType: 'D',
+          ownerId: 13144,
+        },
+        requestId: Text.getUuidRfc4122()
+      })
+
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info(result.productRows)
+      }
+    } catch (error) {
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
+    }
+    ```
+
+- JS (UMD)
+
+    ```html
+    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script>
+      async function getAvailableForPayment() {
+        try {
+          // Initialize the SDK inside a Bitrix24 frame
+          const $b24 = await B24Js.initializeB24Frame()
+
+          const response = await $b24.actions.v2.call.make({
+            method: 'crm.item.productrow.getAvailableForPayment',
+            params: {
+              ownerType: 'D',
+              ownerId: 13144,
+            },
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
+
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const result = response.getData().result
+          console.info(result.productRows)
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', getAvailableForPayment)
+    </script>
+    ```
+
+- Python
+
+    ```python
+
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+
+    try:
+        bitrix_response = client.crm.item.productrow.get_available_for_payment(
+            owner_type="D",
+            owner_id=13144,
+        ).response
+        result = bitrix_response.result
+        print(result)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API Error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK Error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
+
+- PHP
+
+    ```php
+    try {
+        $response = $b24Service
+            ->core
+            ->call(
+                'crm.item.productrow.getAvailableForPayment',
+                [
+                    'ownerType' => 'D',
+                    'ownerId'   => 13144,
+                ]
+            );
+    
+        $result = $response
+            ->getResponseData()
+            ->getResult();
+    
+        echo 'Success: ' . print_r($result, true);
+    
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+        echo 'Error getting available product rows for payment: ' . $e->getMessage();
+    }
+    ```
+
+- BX24.js
+
+    ```js
+    BX24.callMethod(
+        'crm.item.productrow.getAvailableForPayment', {
+            ownerType: 'D',
+            ownerId: 13144,
+        },
+        function(result) {
+            if (result.error()) {
+                console.error(result.error());
+            } else {
+                console.log(result.data());
+            }
+        }
+    );
+    ```
+
+- PHP CRest
+
+    ```php
+    require_once('crest.php');
+
+    $result = CRest::call(
+        'crm.item.productrow.getAvailableForPayment',
+        [
+            'ownerType' => 'D',
+            'ownerId' => 13144
+        ]
+    );
+
+    echo '<PRE>';
+    print_r($result);
+    echo '</PRE>';
+    ```
+
+- Go
+
+    ```go
+    // client and ctx are already created — see the Go SDK section
+    res, err := client.Core().Call(ctx, "crm.item.productrow.getAvailableForPayment", b24.Params{
+    	"ownerType": "D",
+    	"ownerId":   13144,
+    })
+    if err != nil {
+    	return fmt.Errorf("crm.item.productrow.getAvailableForPayment: %w", err)
+    }
+
+    // The method wraps the response in an object with the "productRows" key.
+    raw, ok := b24.Unwrap(res.Result, "productRows")
+    if !ok {
+    	return fmt.Errorf("no productRows key in the response")
+    }
+
+    var items []struct {
+    	ID          b24.ID  `json:"id"`
+    	OwnerID     b24.ID  `json:"ownerId"`
+    	OwnerType   string  `json:"ownerType"`
+    	ProductID   b24.ID  `json:"productId"`
+    	ProductName string  `json:"productName"`
+    	Price       float64 `json:"price"`
+    }
+    if err := json.Unmarshal(raw, &items); err != nil {
+    	return fmt.Errorf("parse response: %w", err)
+    }
+    for _, it := range items {
+    	fmt.Println(it.ID)
+    }
+    ```
+
+{% endlist %}
+
+## Response on Success
+
+HTTP status: **200**
+
+```json
+{
+   "result":{
+      "productRows":[
+         {
+            "id":17657,
+            "ownerId":13144,
+            "ownerType":"D",
+            "productId":9621,
+            "productName":"iphone 14",
+            "price":79999,
+            "priceAccount":79999,
+            "priceExclusive":79999,
+            "priceNetto":79999,
+            "priceBrutto":79999,
+            "quantity":3,
+            "discountTypeId":2,
+            "discountRate":0,
+            "discountSum":0,
+            "taxRate":null,
+            "taxIncluded":"Y",
+            "taxName":"No VAT",
+            "customized":"Y",
+            "measureCode":796,
+            "measureName":"pcs",
+            "sort":10,
+            "xmlId":"sale_basket_8149",
+            "type":4
+         },
+         {
+            "id":17658,
+            "ownerId":13144,
+            "ownerType":"D",
+            "productId":9623,
+            "productName":"iphone 10xs",
+            "price":5550,
+            "priceAccount":5550,
+            "priceExclusive":5550,
+            "priceNetto":5550,
+            "priceBrutto":5550,
+            "quantity":3,
+            "discountTypeId":2,
+            "discountRate":0,
+            "discountSum":0,
+            "taxRate":null,
+            "taxIncluded":"Y",
+            "taxName":"No VAT",
+            "customized":"Y",
+            "measureCode":796,
+            "measureName":"pcs",
+            "sort":20,
+            "xmlId":"sale_basket_8150",
+            "type":4
+         }
+      ]
+   },
+   "time":{
+      "start":1716966560.3205,
+      "finish":1716966560.742781,
+      "duration":0.42228102684020996,
+      "processing":0.17676782608032227,
+      "date_start":"2024-05-29T10:09:20+03:00",
+      "date_finish":"2024-05-29T10:09:20+03:00"
+   }
+}
+```
+
+### Returned Data
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **result**
+[`object`](../../../data-types.md) | Root element of the response [(detailed description)](#result) ||
+|| **time**
+[`time`](../../../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### The result Object {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **productRows**
+[`crm_item_product_row[]`](../../data-types.md#crm_item_product_row) | Array of objects with information about the selected product rows.
+The `quantity` field of every row contains the remainder that has not been included in payments yet, not the original quantity of the product ||
+|#
+
+## Error Handling
+
+HTTP status: **400**
+
+```json
+{
+   "error":"ACCESS_DENIED",
+   "error_description":"Access denied"
+}
+```
+
+{% include notitle [Error handling](../../../../_includes/error-info.md) %}
+
+### Possible Error Codes
+
+#|
+|| **Code** | **Description** ||
+|| `ENTITY_TYPE_NOT_SUPPORTED` | This type of CRM object does not support product rows ||
+|| `ACCESS_DENIED` | The user has no permission to read the CRM object ||
+|| `OWNER_NOT_FOUND` | The provided CRM object was not found ||
+|| `100` | Required parameters not provided ||
+|| `0` | Other errors (e.g., fatal errors) ||
+|#
+
+{% include notitle [System errors](../../../../_includes/system-errors.md) %}
+
+## Continue Learning
+
+- [{#T}](./index.md)
+- [{#T}](./crm-item-productrow-add.md)
+- [{#T}](./crm-item-productrow-update.md)
+- [{#T}](./crm-item-productrow-get.md)
+- [{#T}](./crm-item-productrow-list.md)
+- [{#T}](./crm-item-productrow-delete.md)
+- [{#T}](./crm-item-productrow-set.md)
+- [{#T}](./crm-item-productrow-fields.md)

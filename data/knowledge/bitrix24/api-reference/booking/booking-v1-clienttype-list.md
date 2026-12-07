@@ -1,0 +1,297 @@
+# Get a list of client types booking.v1.clienttype.list
+
+{% note tip "" %}
+
+Choose a tool for developing with an AI agent:
+
+- use [Alaio Vibecode](../../ai-tools/vibecode.md) to build an app for Bitrix24 from a task description without knowing any programming language. The agent writes the code and deploys the app to a server, with no manual hosting setup
+- use the [MCP server](../../ai-tools/mcp.md) to develop a REST API integration in your own project. The agent refers to the official REST documentation
+
+{% endnote %}
+
+> Scope: [`booking`](../scopes/permissions.md)
+>
+> Who can execute the method: any user
+
+The method `booking.v1.clienttype.list` returns a list of available client types. The method may not return a client type if no bookings have been created with it. By default, two client types are available: contact and company.
+
+## Method Parameters
+
+No parameters.
+
+## Code Examples
+
+{% include [Footnote on examples](../../_includes/examples.md) %}
+
+{% list tabs %}
+
+- cURL (Webhook)
+
+    ```bash
+    curl -X POST \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -d '{}' \
+    https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/booking.v1.clienttype.list
+    ```
+
+- cURL (OAuth)
+
+    ```bash
+    curl -X POST \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -d '{"auth": "**put_access_token_here**"}' \
+    https://**put_your_bitrix24_address**/rest/booking.v1.clienttype.list
+    ```
+
+- JS (TS)
+
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
+
+    declare const $b24: B24Frame
+
+    // Shape of the payload returned in result (match the "response handling" section of the page)
+    type ClientTypeListResult = {
+      clientType: {
+        code: string
+        module: string
+      }[]
+    }
+
+    try {
+      const response = await $b24.actions.v2.call.make<ClientTypeListResult>({
+        method: 'booking.v1.clienttype.list',
+        params: {},
+        requestId: Text.getUuidRfc4122()
+      })
+
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info('Client types:', result.clientType)
+        console.info('Count:', result.clientType.length)
+      }
+    } catch (error) {
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
+    }
+    ```
+
+- JS (UMD)
+
+    ```html
+    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script>
+      async function listClientTypes() {
+        try {
+          // Initialize the SDK inside a Bitrix24 frame
+          const $b24 = await B24Js.initializeB24Frame()
+
+          const response = await $b24.actions.v2.call.make({
+            method: 'booking.v1.clienttype.list',
+            params: {},
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
+
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const result = response.getData().result
+          console.info('Client types:', result.clientType)
+          console.info('Count:', result.clientType.length)
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', listClientTypes)
+    </script>
+    ```
+
+- Python
+
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+
+    try:
+        bitrix_response = client.booking.v1.clienttype.list().response
+        result = bitrix_response.result
+        print(result)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
+
+- PHP
+
+    ```php
+    try {
+        $response = $b24Service
+            ->core
+            ->call(
+                'booking.v1.clienttype.list',
+                []
+            );
+    
+        $result = $response
+            ->getResponseData()
+            ->getResult();
+
+        print_r($result);
+    } catch (Throwable $e) {
+        echo $e->getMessage();
+    }
+    ```
+
+- BX24.js
+
+    ```js
+    BX24.callMethod(
+        "booking.v1.clienttype.list",
+        {},
+        result => {
+            if (result.error())
+                console.error(result.error());
+            else
+                console.dir(result.data());
+        }
+    );
+    ```
+
+- PHP CRest
+
+    ```php
+    require_once('crest.php');
+
+    $result = CRest::call(
+        'booking.v1.clienttype.list',
+        []
+    );
+
+    echo '<PRE>';
+    print_r($result);
+    echo '</PRE>';
+    ```
+
+- Go
+
+    ```go
+    // client and ctx are already created — see the Go SDK section
+    res, err := client.Core().Call(ctx, "booking.v1.clienttype.list", nil, b24.WithIdempotent())
+    if err != nil {
+    	return fmt.Errorf("booking.v1.clienttype.list: %w", err)
+    }
+
+    // The method wraps the response in an object with the "clientType" key.
+    raw, ok := b24.Unwrap(res.Result, "clientType")
+    if !ok {
+    	return fmt.Errorf("no clientType key in the response")
+    }
+
+    var items []struct {
+    	Code   string `json:"code"`
+    	Module string `json:"module"`
+    }
+    if err := json.Unmarshal(raw, &items); err != nil {
+    	return fmt.Errorf("parse response: %w", err)
+    }
+    for _, it := range items {
+    	fmt.Println(it.Code)
+    }
+    ```
+
+{% endlist %}
+
+## Response Handling
+
+HTTP status: **200**
+
+```json
+{
+    "result": {
+        "clientType": [
+            {
+                "code": "COMPANY",
+                "module": "crm"
+            },
+            {
+                "code": "CONTACT",
+                "module": "crm"
+            }
+        ]
+    },
+    "time": {
+     "start": 1724068028.331234,
+     "finish": 1724068028.726591,
+     "duration": 0.3953571319580078,
+     "processing": 0.13033390045166016,
+     "date_start": "2025-01-21T13:47:08+02:00",
+     "date_finish": "2025-01-21T13:47:08+02:00",
+     "operating": 0
+    }
+}
+```
+
+### Returned Data
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **result**
+[`object`](../data-types.md) | Root response element [(detailed description)](#result) ||
+|| **time**
+[`time`](../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### result Object {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **clientType**
+[`object[]`](../data-types.md) | List of client types [(detailed description)](#client-type) ||
+|#
+
+#### clientType Object {#client-type}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **code**
+[`string`](../data-types.md) | Client type code, for example, `CONTACT` or `COMPANY` ||
+|| **module**
+[`string`](../data-types.md) | Identifier of the module that owns the client type, for example, `crm` ||
+|#
+
+## Error Handling
+
+{% include notitle [error handling](../../_includes/error-info.md) %}
+
+{% include [system errors](../../_includes/system-errors.md) %}
+
+## Continue Learning
+
+- [{#T}](./index.md)
+- [{#T}](./booking/client/booking-v1-booking-client-set.md)
+- [{#T}](./booking/client/booking-v1-booking-client-unset.md)
+- [{#T}](./booking/client/booking-v1-booking-client-list.md)

@@ -1,0 +1,361 @@
+# Generate a Link for a Specific Payment salescenter.payment.getPublicUrl
+
+{% note tip "" %}
+
+Choose a tool for developing with an AI agent:
+
+- use [Alaio Vibecode](../../../../ai-tools/vibecode.md) to build an app for Bitrix24 from a task description without knowing any programming language. The agent writes the code and deploys the app to a server, with no manual hosting setup
+- use the [MCP server](../../../../ai-tools/mcp.md) to develop a REST API integration in your own project. The agent refers to the official REST documentation
+
+{% endnote %}
+
+> Scope: [`salescenter`](../../../scopes/permissions.md)
+>
+> Who can execute the method: any user. A webhook or application requires the `salescenter` scope
+
+The `salescenter.payment.getPublicUrl` method returns a public link to the payment page, a short link, and a QR code with the short link. The payment method that the client selects on the page is written to this payment.
+
+## Method Parameters
+
+{% include [Note on required parameters](../../../../_includes/required.md) %}
+
+#| 
+|| **Name**
+`type` | **Description** ||
+|| **id*** 
+[`sale_order_payment.id`](../../../sale/data-types.md#sale_order_payment) | Payment identifier. You can retrieve the payment identifiers of a CRM object using the [crm.item.payment.list](./crm-item-payment-list.md) method ||
+|| **options**
+[`object`](../../../data-types.md) | QR code settings. One key is supported: `qr` [(detailed description)](#options) ||
+|#
+
+### Parameter options.qr {#options}
+
+If `options.qr` is not passed, the QR code is generated at 380 × 380 pixels without padding.
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **w**
+[`integer`](../../../data-types.md) | Image width in pixels ||
+|| **h**
+[`integer`](../../../data-types.md) | Image height in pixels ||
+|| **p**
+[`integer`](../../../data-types.md) | Padding around the QR code in pixels ||
+|| **wq**
+[`integer`](../../../data-types.md) | Width of the quiet zone around the QR code in modules ||
+|#
+
+## Code Examples
+
+{% include [Note on Examples](../../../../_includes/examples.md) %}
+
+{% list tabs %}
+
+- cURL (Webhook)
+
+    ```bash
+    curl -X POST \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -d '{"id":1063}' \
+    https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/salescenter.payment.getPublicUrl
+    ```
+
+- cURL (OAuth)
+
+    ```bash
+    curl -X POST \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -d '{"id":1063,"auth":"**put_access_token_here**"}' \
+    https://**put_your_bitrix24_address**/rest/salescenter.payment.getPublicUrl
+    ```
+
+- JS (TS)
+
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
+
+    declare const $b24: B24Frame
+
+    // Shape of the payload returned in result (match the "response handling" section of the page)
+    type SalesCenterPaymentGetPublicUrlResult = {
+      payment: {
+        url: string
+        shortUrl: string
+        qr: string
+      }
+    }
+
+    try {
+      const response = await $b24.actions.v2.call.make<SalesCenterPaymentGetPublicUrlResult>({
+        method: 'salescenter.payment.getPublicUrl',
+        params: {
+          id: 1063,
+        },
+        requestId: Text.getUuidRfc4122()
+      })
+
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info('Payment URL:', result.payment.url)
+        console.info('Short URL:', result.payment.shortUrl)
+      }
+    } catch (error) {
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
+    }
+    ```
+
+- JS (UMD)
+
+    ```html
+    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script>
+      async function getPaymentPublicUrl() {
+        try {
+          // Initialize the SDK inside a Bitrix24 frame
+          const $b24 = await B24Js.initializeB24Frame()
+
+          const response = await $b24.actions.v2.call.make({
+            method: 'salescenter.payment.getPublicUrl',
+            params: {
+              id: 1063,
+            },
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
+
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const result = response.getData().result
+          console.info('Payment URL:', result.payment.url)
+          console.info('Short URL:', result.payment.shortUrl)
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', getPaymentPublicUrl)
+    </script>
+    ```
+
+- Python
+
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+
+    try:
+        bitrix_response = client.salescenter.payment.get_public_url(
+            bitrix_id=101,
+        ).response
+        result = bitrix_response.result
+        print(result)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
+
+- PHP
+
+    ```php
+    try {
+        $response = $b24Service
+            ->core
+            ->call(
+                'salescenter.payment.getPublicUrl',
+                [
+                    'id' => 1063,
+                ]
+            );
+    
+        $result = $response
+            ->getResponseData()
+            ->getResult();
+    
+        echo 'Success: ' . print_r($result, true);
+    
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+        echo 'Error getting public URL: ' . $e->getMessage();
+    }
+    ```
+
+- BX24.js
+
+    ```js
+    BX24.callMethod(
+        'salescenter.payment.getPublicUrl', {
+            id: 1063,
+        },
+        function(result) {
+            if (result.error()) {
+                console.error(result.error());
+            } else {
+                console.log(result.data());
+            }
+        }
+    );
+    ```
+
+- PHP CRest
+
+    ```php
+    require_once('crest.php');
+
+    $result = CRest::call(
+        'salescenter.payment.getPublicUrl',
+        [
+            'id' => 1063
+        ]
+    );
+
+    echo '<PRE>';
+    print_r($result);
+    echo '</PRE>';
+    ```
+
+- Go
+
+    ```go
+    // client and ctx are already created — see the Go SDK section
+    res, err := client.Core().Call(ctx, "salescenter.payment.getPublicUrl", b24.Params{
+    	"id": 1063,
+    })
+    if err != nil {
+    	return fmt.Errorf("salescenter.payment.getPublicUrl: %w", err)
+    }
+
+    // The method wraps the response in an object with the "payment" key.
+    raw, ok := b24.Unwrap(res.Result, "payment")
+    if !ok {
+    	return fmt.Errorf("no payment key in the response")
+    }
+
+    var item struct {
+    	URL      string `json:"url"`
+    	ShortUrl string `json:"shortUrl"`
+    	Qr       string `json:"qr"`
+    }
+    if err := json.Unmarshal(raw, &item); err != nil {
+    	return fmt.Errorf("parse response: %w", err)
+    }
+    fmt.Println(item.URL, item.ShortUrl)
+    ```
+
+{% endlist %}
+
+## Response Handling
+
+HTTP status: **200**
+
+```json
+{
+    "result": {
+        "payment": {
+            "url": "http:\/\/account.home\/pub\/site\/10\/oformleniezakaza\/?orderId=3689\u0026access=f83b5926bd8cb4f0248b4b5a8e48b6fb\u0026paymentId=1063",
+            "shortUrl": "http:\/\/account.home\/~tR9sB",
+            "qr": "iVBORw0KGgoAAAANSUhEUgAAAXwAAAF8CAYAAADM5wDKAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAHaElEQVR4nO3csW7jVhRF0SjQ\/\/+y0owFN4GVeYou7+y1KhdjiCI5G8\/NuT0ej8dfAPzx\/p6+AAA+4\/71w+12m7wOXnDyx9jJ8536I7D2Tm78Y7v2jDb6\/l454QNECD5AhOADRAg+QITgA0QIPkCE4ANECD5AhOADRAg+QITgA0QIPkCE4ANECD5AxP3nf\/KzjbOuUzbOyU5d88Y56Kl7tXH+Wjde9673ygkfIELwASIEHyBC8AEiBB8gQvABIgQfIELwASIEHyBC8AEiBB8gQvABIgQfIELwASLeMo98YuNc8MZZ16lrPnm+tanhjRPHU3Tj9zjhA0QIPkCE4ANECD5AhOADRAg+QITgA0QIPkCE4ANECD5AhOADRAg+QITgA0QIPkDE+Dwy\/JuNk85wZU74ABGCDxAh+AARgg8QIfgAEYIPECH4ABGCDxAh+AARgg8QIfgAEYIPECH4ABGCDxBhHjli4+TvyTWfTCuf\/O7UNcMrnPABIgQfIELwASIEHyBC8AEiBB8gQvABIgQfIELwASIEHyBC8AEiBB8gQvABIgQfIELwASLeMo+8cU6Wz5ia7d34uTXu1ec54QNECD5AhOADRAg+QITgA0QIPkCE4ANECD5AhOADRAg+QITgA0QIPkCE4ANECD5AxHMe+WQSFv4Ptfncjd9XN3ZxwgeIEHyACMEHiBB8gAjBB4gQfIAIwQeIEHyACMEHiBB8gAjBB4gQfIAIwQeIEHyAiNvj176padbXTd2rk+\/r+f7ZNj7fKeVuOOEDRAg+QITgA0QIPkCE4ANECD5AhOADRAg+QITgA0QIPkCE4ANECD5AhOADRAg+QMT964ep6V2Tv6\/b+H03cp+vb2OvrsAJHyBC8AEiBB8gQvABIgQfIELwASIEHyBC8AEiBB8gQvABIgQfIELwASIEHyBC8AEinvPItYnjqZnTjdO7G+\/VyTVv\/L4bbZwa3t5JJ3yACMEHiBB8gAjBB4gQfIAIwQeIEHyACMEHiBB8gAjBB4gQfIAIwQeIEHyACMEHiLg9Nm6U\/mJa+XVT06yLXy9eYNJ5Fyd8gAjBB4gQfIAIwQeIEHyACMEHiBB8gAjBB4gQfIAIwQeIEHyACMEHiBB8gAjBB4i4f\/2wceZ040wxr6vNX5+oTVhvvOYT73q+TvgAEYIPECH4ABGCDxAh+AARgg8QIfgAEYIPECH4ABGCDxAh+AARgg8QIfgAEYIPEPGcR944N7pxEnbjfZ5ycq+mppU3TmdvvOaNrnCfnfABIgQfIELwASIEHyBC8AEiBB8gQvABIgQfIELwASIEHyBC8AEiBB8gQvABIgQfIOI5jzw13Tk1Fzw1rbxx0rlm47txYuM1X2Fq+L+6wn12wgeIEHyACMEHiBB8gAjBB4gQfIAIwQeIEHyACMEHiBB8gAjBB4gQfIAIwQeIEHyAiNtjeHO3NnM6ZeN9nrJxsvvExveZ3+OEDxAh+AARgg8QIfgAEYIPECH4ABGCDxAh+AARgg8QIfgAEYIPECH4ABGCDxAh+AAR968fzOd+xsl93jhju3FqeOoZnfzu1PfdaOM7+a5rdsIHiBB8gAjBB4gQfIAIwQeIEHyACMEHiBB8gAjBB4gQfIAIwQeIEHyACMEHiBB8gIjnPPLG6d2N3OfPKE\/gbvncE1OTzlPP912f64QPECH4ABGCDxAh+AARgg8QIfgAEYIPECH4ABGCDxAh+AARgg8QIfgAEYIPECH4ABHPeeSpuVFedzKvagL3dRvv1ZSNc9Abr\/ldnPABIgQfIELwASIEHyBC8AEiBB8gQvABIgQfIELwASIEHyBC8AEiBB8gQvABIgQfIOL+8z\/52fbJ0E+amvytzV9PvZO1\/wsbv295ltkJHyBC8AEiBB8gQvABIgQfIELwASIEHyBC8AEiBB8gQvABIgQfIELwASIEHyBC8AEi3jKPfGLjbG9tEnZq1vXkczde85SN13ziCjPFU5zwASIEHyBC8AEiBB8gQvABIgQfIELwASIEHyBC8AEiBB8gQvABIgQfIELwASIEHyBifB6Z6zOt\/BlT07sbn9GUjdf8nRM+QITgA0QIPkCE4ANECD5AhOADRAg+QITgA0QIPkCE4ANECD5AhOADRAg+QITgA0SYR47YOPlrtvfPtvHdODE12f39+zrhA0QIPkCE4ANECD5AhOADRAg+QITgA0QIPkCE4ANECD5AhOADRAg+QITgA0QIPkDE+Dzy1FQpr6tNDW\/8vrW54I2u0DonfIAIwQeIEHyACMEHiBB8gAjBB4gQfIAIwQeIEHyACMEHiBB8gAjBB4gQfIAIwQeIeMs8cm3mlNdtnBo+cYUJ3E+qzTJvv2YnfIAIwQeIEHyACMEHiBB8gAjBB4gQfIAIwQeIEHyACMEHiBB8gAjBB4gQfIAIwQeIuD1qe64AUU74ABGCDxDxD3Dwaiq9kYVcAAAAAElFTkSuQmCC"
+        }
+    },
+    "time": {
+        "start": 1718372619.163703,
+        "finish": 1718372619.567831,
+        "duration": 0.4041280746459961,
+        "processing": 0.15733885765075684,
+        "date_start": "2024-06-14T16:43:39+02:00",
+        "date_finish": "2024-06-14T16:43:39+02:00"
+    }
+}
+```
+
+### Returned Data
+
+#| 
+|| **Name**
+`type` | **Description** ||
+|| **result**
+[`object`](../../../data-types.md) | Root element of the response. Usually contains the `payment` key.
+
+If a site is connected to CRM but its phone number is not confirmed, the link cannot be retrieved. In this case, instead of `payment`, the method returns two keys:
+- `connectedSiteId` — identifier of the connected site
+- `isPhoneConfirmed` — whether the phone number is confirmed, `false` in this case ||
+|| **payment**
+[`object`](../../../data-types.md) | Payment link data [(detailed description)](#payment) ||
+|| **time**
+[`time`](../../../data-types.md) | Information about the request execution time ||
+|#
+
+#### Object payment {#payment}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **url**
+[`string`](../../../data-types.md) | Full link to the payment page ||
+|| **shortUrl**
+[`string`](../../../data-types.md) | Short link to the payment page ||
+|| **qr**
+[`string`](../../../data-types.md) | QR code with the short link: a PNG image encoded in base64 without the `data:` prefix. To display it in a browser, add the `data:image/png;base64,` prefix ||
+|#
+
+## Error Handling
+
+HTTP status: **400**
+
+```json
+{
+    "error": 200640400001,
+    "error_description": "payment is not exists"
+}
+```
+
+{% include notitle [error handling](../../../../_includes/error-info.md) %}
+
+### Possible Error Codes
+
+#| 
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `200640400001` | payment is not exists | The payment with the passed `id` was not found ||
+|| `400` | `0` | Parameter id must be integer | The value passed in `id` is not a number ||
+|| `400` | `0` | Public url is not available | The public payment page is not available in this Bitrix24 ||
+|| `400` | `0` | Error retrieving url info | Failed to generate the payment link ||
+|| `400` | `100` | Could not find value for parameter {id} | The required parameter `id` was not provided ||
+|| `401` | `insufficient_scope` | The request requires higher privileges than provided by the webhook token | The webhook or application does not have the `salescenter` scope ||
+|#
+
+The method returns the code `0` for several different errors. To determine the cause, check the text in `error_description`.
+
+{% include [system errors](../../../../_includes/system-errors.md) %}
+
+## Continue Learning
+
+- [{#T}](./index.md)
+- [{#T}](./products-in-payment/index.md)
+- [{#T}](./delivery-in-payment/index.md)
+- [{#T}](./crm-item-payment-add.md)
+- [{#T}](./crm-item-payment-update.md)
+- [{#T}](./crm-item-payment-get.md)
+- [{#T}](./crm-item-payment-list.md)
+- [{#T}](./crm-item-payment-pay.md)
+- [{#T}](./crm-item-payment-unpay.md)
+- [{#T}](./crm-item-payment-delete.md)

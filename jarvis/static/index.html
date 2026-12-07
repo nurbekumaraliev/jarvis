@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jarvis</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%234fd1ff' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%234fd1ff'/%3E%3C/svg%3E">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+                 "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+  </script>
+  <link rel="stylesheet" href="/static/style.css?v=20261202c">
+  <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js");</script>
+</head>
+<body>
+  <header class="top">
+    <button class="orb" id="orb" title="Gapirishni to'xtatish" aria-label="Jarvis holati">
+      <span class="ring r1"></span><span class="ring r2"></span><span class="core"></span>
+    </button>
+    <div class="title">
+      <h1>J.A.R.V.I.S</h1>
+      <p id="state">Ulanmoqda…</p>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist">
+      <button role="tab" data-view="chat" class="active">Jarvis</button>
+      <button role="tab" data-view="office">Ofis <span class="dot ok" id="officeBusy" hidden></span></button>
+      <button role="tab" data-view="seller">Sotuvchi <span class="dot" id="sellerUnread" hidden></span></button>
+      <button role="tab" data-view="faceid">Face ID</button>
+      <button role="tab" data-view="int">Integratsiyalar</button>
+    </nav>
+    <button class="autopill" id="autoPill" type="button" title="Bosing: yoqish / o'chirish">🛡 Ruxsat so'raydi</button>
+    <div class="actions chat-only">
+      <button class="ghost" id="settingsBtn" aria-expanded="false" title="Ovoz va tinglash sozlamalari">⚙</button>
+      <button class="ghost" id="newChat" title="Yangi suhbat boshlash">＋ Yangi</button>
+    </div>
+  </header>
+
+  <section class="settings chat-only" id="settings" hidden>
+    <label class="field"><span>Jarvis ovozi</span><select id="voice"></select></label>
+    <label class="field"><span>Nutqni tanish tili</span>
+      <select id="lang">
+        <option value="uz-UZ">O'zbekcha</option>
+        <option value="ru-RU">Ruscha</option>
+        <option value="en-US">Inglizcha</option>
+      </select>
+    </label>
+    <label class="switch"><input type="checkbox" id="speakToggle" checked><span>Javoblarni ovoz bilan o'qish</span></label>
+    <label class="switch"><input type="checkbox" id="wakeToggle"><span>Doimiy tinglash ("Jarvis" deb chaqirish)</span></label>
+    <label class="switch warn"><input type="checkbox" id="autoToggle"><span>Avto rejim — buyruqlarni ruxsat so'ramasdan bajarish</span></label>
+    <p class="meta" id="meta"></p>
+  </section>
+
+  <!-- ============ JARVIS (chat) ============ -->
+  <section class="view" id="view-chat">
+    <div class="banner" id="keyBanner" hidden>
+      Jarvisning bepul "miyasi" hali ulanmagan. <button class="link" data-goto="int">Integratsiyalar</button> bo'limida
+      <b>Google Gemini</b> kalitini kiriting — 2 daqiqa, bepul.
+    </div>
+    <main id="scroll">
+      <div class="messages" id="messages"></div>
+      <div class="empty" id="empty">
+        <p class="hello">Salom! Men Jarvisman. Nima qilamiz?</p>
+        <div class="chips">
+          <button class="chip">YouTube kanalini tahlil qil: </button>
+          <button class="chip">Mavzu bo'yicha 30 soniyalik reels yasab ber: </button>
+          <button class="chip">Bitrix24 dagi shu oylik sotuvlarni tahlil qil</button>
+          <button class="chip">Menga Python dastur yozib ber: </button>
+          <button class="chip">Bugungi dollar kursi va Toshkent ob-havosi?</button>
+          <button class="chip">Google Sheets dagi jadvalimni o'qib, xulosa ber: </button>
+          <button class="chip">Ertaga soat 9:00 da eslat: </button>
+        </div>
+      </div>
+    </main>
+    <div class="attach-bar" id="attachBar" hidden></div>
+    <footer class="composer">
+      <button class="mic attach" id="attachBtn" title="Rasm, video yoki fayl qo'shish" aria-label="Fayl qo'shish">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+      </button>
+      <input type="file" id="fileInput" multiple hidden>
+      <button class="mic" id="mic" title="Gapirish (bosing)" aria-label="Mikrofon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+      </button>
+      <textarea id="input" rows="1" placeholder="Jarvisga yozing yoki mikrofonni bosib gapiring…"></textarea>
+      <button class="send" id="send" title="Yuborish (Enter)">Yuborish</button>
+    </footer>
+  </section>
+
+  <!-- ============ OFIS (agentlar) ============ -->
+  <section class="view" id="view-office" hidden>
+    <div class="page office-page">
+      <div class="page-head"><h2>Jarvis ofisi — agentlar</h2><span class="muted" id="officeCount"></span></div>
+      <p class="muted office-hint">Jarvis ishni jamoalarga bo'lib beradi. Ish kelgan agent dam olish xonasidan chiqib stoliga
+        boradi va kompyuterda ishlaydi; ishni tugatgach dam olish xonasiga qaytadi. Odamchani bosing — nima qilayotgani chiqadi.</p>
+      <p class="note err" id="officeErr" hidden></p>
+      <div class="office-live" id="officeLive"></div>
+      <div class="office-tools">
+        <span class="seg" role="group" aria-label="Ko'rinish">
+          <button class="ghost" id="officeMode2d" type="button">2D</button><button class="ghost" id="officeMode3d" type="button">3D</button><button class="ghost" id="officeMode4d" type="button" title="3D + jonli vaqt, ovoz, effektlar, kino-kamera">4D</button>
+        </span>
+        <button class="ghost" id="officeZoomOut" title="Kichraytirish">−</button>
+        <span class="muted" id="officeZoomLbl">Sig'dirilgan</span>
+        <button class="ghost" id="officeZoomIn" title="Kattalashtirish">＋</button>
+        <button class="ghost" id="officeZoomFit">⤢ Butun ofis</button>
+        <span class="muted office-tip">Agentni yoki pastdagi kartani bosing — yaqindan ko'rsatadi</span>
+      </div>
+      <div class="office-stage" id="officeStage"><canvas id="officeCanvas"></canvas></div>
+      <div class="office-3d" id="office3dBox" hidden><p class="muted" id="office3dMsg">3D ofis yuklanmoqda…</p>
+        <div class="o3d-bar"><button type="button" id="o3dTour">🎥 Kino</button><button type="button" id="o3dSound" hidden>🔇 Ovoz</button></div></div>
+      <div class="office-info" id="officeInfo" hidden></div>
+      <div class="office-teams" id="officeTeams"></div>
+      <h3 class="osec">🏛 Tuzilma — kim kimga hisobot beradi</h3>
+      <div class="office-org" id="officeOrg"></div>
+      <div class="osec-row">
+        <h3 class="osec">📑 Hisobotlar</h3>
+        <div class="oauto">
+          <label class="switch"><input type="checkbox" id="oAuto"><span>Mustaqil ish</span></label>
+          <label>Ertalab <input type="time" id="oMorning"></label>
+          <label>Kechqurun <input type="time" id="oEvening"></label>
+          <label>Ishlar <select id="oMax"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+          <button class="ghost" id="oRunMorning" type="button">▶ Kun rejasi</button>
+          <button class="ghost" id="oRunEvening" type="button">📊 Kunlik hisobot</button>
+        </div>
+      </div>
+      <p class="muted ohint">Har kuni ertalab Direktor kun rejasini tuzib jamoalarga xavfsiz ishlar beradi, kechqurun kunlik
+        hisobotni sizga Telegram va shu yerga yuboradi. Xavfli amallar (yuklash, yuborish, o'chirish) mustaqil rejimda qilinmaydi.</p>
+      <div class="office-reports" id="officeReports"><p class="muted">Hali hisobot yo'q.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ SOTUVCHI ============ -->
+  <section class="view" id="view-seller" hidden>
+    <div class="seller">
+      <aside class="convs">
+        <div class="convs-head">
+          <b>Mijozlar</b>
+          <div class="chans" id="sellerChans"></div>
+        </div>
+        <button class="conv test" id="testConv">
+          <span class="ch">🧪</span><span class="cn"><b>Sinov suhbati</b><small>O'zingiz mijoz bo'lib sinab ko'ring</small></span>
+        </button>
+        <div id="convList"></div>
+      </aside>
+      <section class="thread">
+        <div class="thread-head" id="threadHead"><span class="muted">Ro'yxatdan suhbatni tanlang</span></div>
+        <div class="thread-body" id="threadBody"></div>
+        <form class="thread-input" id="threadForm" hidden>
+          <input id="threadText" autocomplete="off" placeholder="Javob yozing…">
+          <button class="send">Yuborish</button>
+        </form>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ FACE ID ============ -->
+  <section class="view" id="view-faceid" hidden>
+    <div class="page">
+      <div class="page-head">
+        <h2>Face ID davomat — biznesingiz</h2>
+        <button class="ghost" id="fidRefresh">↻ Yangilash</button>
+      </div>
+      <div class="row fid-links" id="fidLinks"></div>
+      <div id="fidBody"><p class="muted">Yuklanmoqda…</p></div>
+    </div>
+  </section>
+
+  <!-- ============ INTEGRATSIYALAR ============ -->
+  <section class="view" id="view-int" hidden>
+    <div class="page">
+      <div class="page-head"><h2>Integratsiyalar</h2><span class="muted" id="llmStatus"></span></div>
+      <div id="intBody"><p class="muted">Yuklanmoqda…</p></div>
+    </div>
+  </section>
+
+  <script src="/static/app.js?v=20261202c"></script>
+  <script src="/static/views.js?v=20261121x"></script>
+  <script src="/static/office.js?v=20261121y"></script>
+</body>
+</html>

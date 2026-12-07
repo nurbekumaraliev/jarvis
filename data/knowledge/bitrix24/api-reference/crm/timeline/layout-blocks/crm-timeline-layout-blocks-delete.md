@@ -1,0 +1,327 @@
+# Delete a Set of Additional Content Blocks for the Timeline Record crm.timeline.layout.blocks.delete
+
+{% note tip "" %}
+
+Choose a tool for developing with an AI agent:
+
+- use [Alaio Vibecode](../../../../ai-tools/vibecode.md) to build an app for Bitrix24 from a task description without knowing any programming language. The agent writes the code and deploys the app to a server, with no manual hosting setup
+- use the [MCP server](../../../../ai-tools/mcp.md) to develop a REST API integration in your own project. The agent refers to the official REST documentation
+
+{% endnote %}
+
+> Scope: [`crm`](../../../scopes/permissions.md)
+>
+> Who can execute the method: any user with permission to modify the CRM entity to which the record is linked
+
+The method `crm.timeline.layout.blocks.delete` removes a set of additional content blocks for a timeline record.
+
+Within the application, you can only delete the set of additional content blocks that was installed through this application.
+
+## Method Parameters
+
+{% include [Note on required parameters](../../../../_includes/required.md) %}
+
+#| 
+|| **Name**
+`type` | **Description** ||
+|| **entityTypeId*** 
+[`integer`](../../../data-types.md) | Identifier of the CRM object type to which the timeline record is linked ||
+|| **entityId*** 
+[`integer`](../../../data-types.md) | Identifier of the CRM object to which the timeline record is linked ||
+|| **timelineId*** 
+[`integer`](../../../data-types.md) | Identifier of the timeline record ||
+|#
+
+## Code Examples
+
+Delete a set of additional content blocks for the timeline record with `id = 8`, linked to the deal with `id = 4`:
+
+{% include [Note on Examples](../../../../_includes/examples.md) %}
+
+{% list tabs %}
+
+- cURL (Webhook)
+
+    ```bash
+    curl -X POST \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -d '{"entityTypeId":2,"entityId":4,"timelineId":8}' \
+    https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.timeline.layout.blocks.delete
+    ```
+
+- cURL (OAuth)
+
+    ```bash
+    curl -X POST \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -d '{"entityTypeId":2,"entityId":4,"timelineId":8,"auth":"**put_access_token_here**"}' \
+    https://**put_your_bitrix24_address**/rest/crm.timeline.layout.blocks.delete
+    ```
+
+- JS (TS)
+
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
+
+    declare const $b24: B24Frame
+
+    // Shape of the payload returned in result (match the "response handling" section of the page)
+    type DeleteTimelineLayoutBlocksResult = {
+      success: boolean
+    }
+
+    try {
+      const response = await $b24.actions.v2.call.make<DeleteTimelineLayoutBlocksResult>({
+        method: 'crm.timeline.layout.blocks.delete',
+        params: {
+          entityTypeId: 2, // Deal
+          entityId: 4,     // Deal ID
+          timelineId: 8,   // Timeline entry ID attached to this deal
+        },
+        requestId: Text.getUuidRfc4122()
+      })
+
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info(result.success)
+      }
+    } catch (error) {
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
+    }
+    ```
+
+- JS (UMD)
+
+    ```html
+    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script>
+      async function deleteTimelineLayoutBlocks() {
+        try {
+          // Initialize the SDK inside a Bitrix24 frame
+          const $b24 = await B24Js.initializeB24Frame()
+
+          const response = await $b24.actions.v2.call.make({
+            method: 'crm.timeline.layout.blocks.delete',
+            params: {
+              entityTypeId: 2, // Deal
+              entityId: 4,     // Deal ID
+              timelineId: 8,   // Timeline entry ID attached to this deal
+            },
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
+
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const result = response.getData().result
+          console.info(result.success)
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', deleteTimelineLayoutBlocks)
+    </script>
+    ```
+
+- Python
+
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+
+    try:
+        bitrix_response = client.crm.timeline.layout.blocks.delete(
+            entity_type_id=2,
+            entity_id=4,
+            timeline_id=8,
+        ).response
+        result = bitrix_response.result
+        print(result)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
+
+- PHP
+
+    ```php
+    try {
+        $response = $b24Service
+            ->core
+            ->call(
+                'crm.timeline.layout.blocks.delete',
+                [
+                    'entityTypeId' => 2, // Deal
+                    'entityId'     => 4, // Deal ID
+                    'timelineId'   => 8, // ID of the timeline record linked to this deal
+                ]
+            );
+    
+        $result = $response
+            ->getResponseData()
+            ->getResult();
+    
+        echo 'Success: ' . print_r($result, true);
+        // You can add your logic for processing the result here
+    
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+        echo 'Error deleting timeline layout block: ' . $e->getMessage();
+    }
+    ```
+
+- BX24.js
+
+    ```js
+    BX24.callMethod(
+        'crm.timeline.layout.blocks.delete',
+        {
+            entityTypeId: 2, // Deal
+            entityId: 4,     // Deal ID
+            timelineId: 8,   // ID of the timeline record linked to this deal
+        },
+        (result) => {
+            if (result.error()) {
+                console.error(result.error());
+            } else {
+                console.info(result.data());
+            }
+        },
+    );
+    ```
+
+- PHP CRest
+
+    ```php
+    require_once('crest.php');
+    $result = CRest::call(
+        'crm.timeline.layout.blocks.delete',
+        [
+            'entityTypeId' => 2,
+            'entityId' => 4,
+            'timelineId' => 8,
+        ]
+    );
+    echo '';
+    print_r($result);
+    echo '';
+    ```
+
+- Go
+
+    ```go
+    // client and ctx are already created — see the Go SDK section
+    res, err := client.Core().Call(ctx, "crm.timeline.layout.blocks.delete", b24.Params{
+    	"entityTypeId": 2,
+    	"entityId":     4,
+    	"timelineId":   8,
+    })
+    if err != nil {
+    	return fmt.Errorf("crm.timeline.layout.blocks.delete: %w", err)
+    }
+
+    var item struct {
+    	Success bool `json:"success"`
+    }
+    if err := json.Unmarshal(res.Result, &item); err != nil {
+    	return fmt.Errorf("parse response: %w", err)
+    }
+    fmt.Println(item.Success)
+    ```
+
+{% endlist %}
+
+## Response Handling
+
+HTTP Status: **200**
+
+```json
+{
+    "result": {
+        "success": true
+    },
+    "time": {
+        "start": 1753341040.475739,
+        "finish": 1753341040.582705,
+        "duration": 0.10696601867675781,
+        "processing": 0.04708504676818848,
+        "date_start": "2025-07-24T17:57:20+00:00",
+        "date_finish": "2025-07-24T17:57:20+00:00",
+        "operating": 0
+    }
+}
+```
+
+### Returned Data
+
+#| 
+|| **Name**
+`type` | **Description** ||
+|| **result**
+[`object`](../../../data-types.md) | Root element of the response. On successful execution, contains an object with the field `success`. If the set is not deleted, returns `null` ||
+|| **time**
+[`time`](../../../data-types.md#time) | Information about the execution time of the request ||
+|#
+
+#### Result Object {#result}
+
+#| 
+|| **Name**
+`type` | **Description** ||
+|| **success**
+[`boolean`](../../../data-types.md) | Result of deleting the set of additional content blocks. The field is returned on successful execution of the method and has a value of `true` ||
+|#
+
+## Error Handling
+
+HTTP Status: **400**
+
+```json
+{
+    "error": "ERROR_WRONG_CONTEXT",
+    "error_description": "Method call is only possible in the context of a REST application"
+}
+```
+
+{% include notitle [error handling](../../../../_includes/error-info.md) %}
+
+### Possible Error Codes
+
+#| 
+|| **Code** | **Description** ||
+|| `ERROR_WRONG_CONTEXT` | Method call is only possible in the context of a REST application ||
+|| `OWNER_NOT_FOUND` | The entity to which the timeline record is linked was not found ||
+|| `NOT_FOUND` | The timeline record or the set of additional content blocks was not found ||
+|| `ACCESS_DENIED` | Access denied ||
+|#
+
+{% include [system errors](../../../../_includes/system-errors.md) %}
+
+## Continue Learning 
+
+- [{#T}](./index.md)
+- [{#T}](./crm-timeline-layout-blocks-set.md)
+- [{#T}](./crm-timeline-layout-blocks-get.md)
+- [{#T}](./content-blocks-test-app.md)

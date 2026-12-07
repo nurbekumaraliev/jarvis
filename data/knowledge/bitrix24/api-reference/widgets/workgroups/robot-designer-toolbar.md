@@ -1,0 +1,325 @@
+# Button in the Workgroup Automation Rules Designer SONET_GROUP_ROBOT_DESIGNER_TOOLBAR
+
+{% note tip "" %}
+
+Choose a tool for developing with an AI agent:
+
+- use [Alaio Vibecode](../../../ai-tools/vibecode.md) to build an app for Bitrix24 from a task description without knowing any programming language. The agent writes the code and deploys the app to a server, with no manual hosting setup
+- use the [MCP server](../../../ai-tools/mcp.md) to develop a REST API integration in your own project. The agent refers to the official REST documentation
+
+{% endnote %}
+
+> Scope: [`placement, sonet_group`](../../scopes/permissions.md)
+
+The widget adds its own button to the automation rules designer, where the task automation of a workgroup or project is configured.
+
+The button is useful when an application needs its own interface alongside automation settings, for example to prepare a scenario for group tasks or configure transfer of rules to an external service. The placement opens the application handler and does not itself add an automation rule.
+
+The placement code is specified in the `PLACEMENT` parameter of the [placement.bind](../placement-bind.md) method.
+
+An administrator registers the placement in the application context.
+
+{% note info "" %}
+
+The widget is not displayed in the interface until the application installation is complete. [Check the application installation](../../../settings/app-installation/installation-finish.md)
+
+{% endnote %}
+
+## Where the Widget is Embedded
+
+#|
+|| **Placement Code** | **Location** ||
+|| `SONET_GROUP_ROBOT_DESIGNER_TOOLBAR` | Button in the workgroup automation rules designer ||
+|#
+
+### Where to Find It in the Interface
+
+Open the tasks of a workgroup or project and click *Automation rules*. The application button is displayed on the right in the header of the *Task automation* window.
+
+Do not confuse this placement with [`TASK_ROBOT_DESIGNER_TOOLBAR`](../task/robot-designer-toolbar.md): that one belongs to the tasks section and requires the `task` scope.
+
+![Button in the workgroup automation rules designer](./_images/SONET_GROUP_ROBOT_DESIGNER_TOOLBAR.png "Button in the workgroup automation rules designer")
+
+### How to Verify
+
+After registering the placement and completing application installation, open the project's task automation and click the application button. Check that the handler received `PLACEMENT` with the value `SONET_GROUP_ROBOT_DESIGNER_TOOLBAR` and the project's `GROUP_ID` in `PLACEMENT_OPTIONS`.
+
+## What the Handler Receives
+
+Data is sent in a POST request: some parameters come in the handler URL query string, the rest in the request body {.b24-info}
+
+```php
+Array
+(
+    [DOMAIN] => xxx.bitrix24.com
+    [PROTOCOL] => 1
+    [LANG] => en
+    [APP_SID] => 25e596577c2a1ddf98c7863421330527
+    [AUTH_ID] => 5d56ba6600705a0700005a4b00000001f0f107d21c0babb82529a32836e165141a2010
+    [AUTH_EXPIRES] => 3600
+    [REFRESH_ID] => 4dd5e16600705a0700005a4b00000001f0f107a934a327935855b75f8c3686204e3bd5
+    [SERVER_ENDPOINT] => https://oauth.bitrix.info/rest/
+    [APPLICATION_TOKEN] => 5b2f8c1d7e3a9046b8c5d2f1a7e3b904
+    [APPLICATION_SCOPE] => sonet_group,placement
+    [member_id] => da45a03b265edd8787f8a258d793cc5d
+    [status] => L
+    [PLACEMENT] => SONET_GROUP_ROBOT_DESIGNER_TOOLBAR
+    [PLACEMENT_OPTIONS] => {"GROUP_ID":"10","URI":"\/workgroups\/group\/10\/tasks\/"}
+)
+```
+
+{% include [Note on required parameters](../../../_includes/required.md) %}
+
+{% include notitle [Description of Standard Data](../_includes/widget_data.md) %}
+
+### PLACEMENT_OPTIONS
+
+The value of `PLACEMENT_OPTIONS` is passed as a JSON string with the context of the call.
+
+In addition to the standard `URI` key, the context for `SONET_GROUP_ROBOT_DESIGNER_TOOLBAR` includes:
+
+- `GROUP_ID` — identifier of the workgroup or project whose automation the user is configuring. Use it to retrieve the workgroup data with the [sonet_group.get](../../sonet-group/sonet-group-get.md) method
+
+After parsing, the example string looks like this:
+
+```json
+{
+    "GROUP_ID": "10",
+    "URI": "/workgroups/group/10/tasks/"
+}
+```
+
+## OPTIONS When Registering with placement.bind
+
+This placement has no placement-specific `OPTIONS`. Values passed to `placement.bind` are not stored.
+
+## Code Examples
+
+{% include [Footnote on examples](../../../_includes/examples.md) %}
+
+{% list tabs %}
+
+- cURL (OAuth)
+
+    ```bash
+    curl -X POST \
+      -H "Content-Type: application/json" \
+      -H "Accept: application/json" \
+      -d '{
+        "PLACEMENT": "SONET_GROUP_ROBOT_DESIGNER_TOOLBAR",
+        "HANDLER": "https://your-domain.com/widgets/sonet-group-robot-designer-handler.php",
+        "LANG_ALL": {
+          "en": {
+            "TITLE": "My group automation"
+          },
+          "de": {
+            "TITLE": "Meine Gruppenautomatisierung"
+          }
+        },
+        "auth": "**put_access_token_here**"
+      }' \
+      https://**put_your_bitrix24_address**/rest/placement.bind
+    ```
+
+- JS (TS)
+
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
+
+    declare const $b24: B24Frame
+
+    try {
+      const response = await $b24.actions.v2.call.make<boolean>({
+        method: 'placement.bind',
+        params: {
+          PLACEMENT: 'SONET_GROUP_ROBOT_DESIGNER_TOOLBAR',
+          HANDLER: 'https://your-domain.com/widgets/sonet-group-robot-designer-handler.php',
+          LANG_ALL: {
+            en: {
+              TITLE: 'My group automation',
+            },
+            de: {
+              TITLE: 'Meine Gruppenautomatisierung',
+            },
+          },
+        },
+        requestId: Text.getUuidRfc4122()
+      })
+
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info('Placement bound successfully:', result)
+      }
+    } catch (error) {
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
+    }
+    ```
+
+- JS (UMD)
+
+    ```html
+    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script>
+      async function bindSonetGroupRobotDesignerToolbar() {
+        try {
+          // Initialize the SDK inside a Bitrix24 frame
+          const $b24 = await B24Js.initializeB24Frame()
+
+          const response = await $b24.actions.v2.call.make({
+            method: 'placement.bind',
+            params: {
+              PLACEMENT: 'SONET_GROUP_ROBOT_DESIGNER_TOOLBAR',
+              HANDLER: 'https://your-domain.com/widgets/sonet-group-robot-designer-handler.php',
+              LANG_ALL: {
+                en: {
+                  TITLE: 'My group automation',
+                },
+                de: {
+                  TITLE: 'Meine Gruppenautomatisierung',
+                },
+              },
+            },
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
+
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const result = response.getData().result
+          console.info('Placement bound successfully:', result)
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', bindSonetGroupRobotDesignerToolbar)
+    </script>
+    ```
+
+- PHP
+
+    ```php
+    try {
+        $response = $b24Service
+            ->core
+            ->call(
+                'placement.bind',
+                [
+                    'PLACEMENT' => 'SONET_GROUP_ROBOT_DESIGNER_TOOLBAR',
+                    'HANDLER' => 'https://your-domain.com/widgets/sonet-group-robot-designer-handler.php',
+                    'LANG_ALL' => [
+                        'en' => [
+                            'TITLE' => 'My group automation',
+                        ],
+                        'de' => [
+                            'TITLE' => 'Meine Gruppenautomatisierung',
+                        ],
+                    ],
+                ]
+            );
+
+        $result = $response->getResponseData()->getResult();
+
+        print_r($result);
+    } catch (Throwable $e) {
+        echo $e->getMessage();
+    }
+    ```
+
+- BX24.js
+
+    ```js
+    BX24.callMethod(
+        'placement.bind',
+        {
+            PLACEMENT: 'SONET_GROUP_ROBOT_DESIGNER_TOOLBAR',
+            HANDLER: 'https://your-domain.com/widgets/sonet-group-robot-designer-handler.php',
+            LANG_ALL: {
+                en: { TITLE: 'My group automation' },
+                de: { TITLE: 'Meine Gruppenautomatisierung' }
+            }
+        },
+        function(result) {
+            if (result.error()) {
+                console.error(result.error());
+            } else {
+                console.log(result.data());
+            }
+        }
+    );
+    ```
+
+- PHP CRest
+
+    ```php
+    require_once('crest.php');
+
+    $result = CRest::call(
+        'placement.bind',
+        [
+            'PLACEMENT' => 'SONET_GROUP_ROBOT_DESIGNER_TOOLBAR',
+            'HANDLER' => 'https://your-domain.com/widgets/sonet-group-robot-designer-handler.php',
+            'LANG_ALL' => [
+                'en' => [
+                    'TITLE' => 'My group automation',
+                ],
+                'de' => [
+                    'TITLE' => 'Meine Gruppenautomatisierung',
+                ],
+            ],
+        ]
+    );
+
+    echo '<PRE>';
+    print_r($result);
+    echo '</PRE>';
+    ```
+
+- Go
+
+    ```go
+    // client and ctx are already created — see the Go SDK section
+    res, err := client.Core().Call(ctx, "placement.bind", b24.Params{
+    	"PLACEMENT": "SONET_GROUP_ROBOT_DESIGNER_TOOLBAR",
+    	"HANDLER":   "https://your-domain.com/widgets/sonet-group-robot-designer-handler.php",
+    	"LANG_ALL": b24.Params{
+    		"ru": b24.Params{
+    			"TITLE": "My group automation",
+    		},
+    		"en": b24.Params{
+    			"TITLE": "My group automation",
+    		},
+    	},
+    })
+    if err != nil {
+    	return fmt.Errorf("placement.bind: %w", err)
+    }
+
+    // The response arrives as json.RawMessage — unmarshal it into the response
+    // shape of the placement.bind method, see "Response Handling" on its page.
+    fmt.Printf("%s\n", res.Result)
+    ```
+
+{% endlist %}
+
+## Continue Learning
+
+- [{#T}](./index.md)
+- [{#T}](./detail-tab.md)
+- [{#T}](./toolbar.md)
+- [{#T}](../task/robot-designer-toolbar.md)
+- [{#T}](../placement-bind.md)
+- [{#T}](../ui-interaction/index.md)
+- [{#T}](../bx24-widget-methods.md)
