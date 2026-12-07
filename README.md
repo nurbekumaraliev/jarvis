@@ -4,6 +4,8 @@
 > shu sahifa havolasini yuborib, yoniga «o'rnat» deb yozing. Claude hammasini o'zi qiladi. Siz faqat
 > parol o'ylab topasiz va bepul AI kalitini qo'yasiz.
 >
+> **Bepul kalitlar va ularni qayerdan olish:** [BEPUL-KALITLAR.md](BEPUL-KALITLAR.md)
+>
 > *Claude uchun: foydalanuvchi o'rnatishni so'rasa, avval shu repodagi `CLAUDE_ORNAT.md` faylini o'qi va
 > unga qadamma-qadam amal qil.*
 

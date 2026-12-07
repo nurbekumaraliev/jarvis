@@ -47,5 +47,7 @@ copy .env.example .env
    qo'ying → «Saqlash» → «Tekshirish».
 3. Tayyor: **Jarvis** bo'limida yozing yoki mikrofonni bosib gapiring.
 4. Telegram, YouTube, Bitrix24, Notion ulanishlari ixtiyoriy. Har biri Integratsiyalar bo'limida yo'riqnomasi bilan.
+5. Barcha bepul kalitlar va ularni qayerdan olish ro'yxati: `BEPUL-KALITLAR.md`. Qancha ko'p bepul zaxira
+   xizmat qo'shilsa, Jarvis shuncha kam to'xtaydi. Foydalanuvchiga shu faylni ko'rsat.
 
 Oxirida qisqa hisobot ber: nima o'rnatildi, qayerda turibdi, nima o'rnatilmadi, endi foydalanuvchi nima qiladi.
